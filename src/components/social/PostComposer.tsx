@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { trackEvent } from "@/lib/utils";
 
 const MAX_CHARS = 1000;
 
@@ -44,8 +45,10 @@ export const PostComposer: React.FC = () => {
       setContent("");
       setFiles([]);
       toast({ title: "Posted!" });
+      trackEvent("post_create_success", { mediaCount: mediaEntries.length });
     } catch (e: any) {
       toast({ title: "Failed to post", description: e.message, variant: "destructive" });
+      trackEvent("post_create_error", { message: e.message });
     } finally {
       setSubmitting(false);
     }

@@ -12,6 +12,7 @@ import Chat from "./pages/Chat";
 import Conversation from "./pages/Conversation";
 import Profile from "./pages/Profile";
 import SocialWall from "./pages/SocialWall";
+import ModerationQueue from "./pages/ModerationQueue";
 import NotFound from "./pages/NotFound";
 import { AuthProvider, Protected } from "@/components/auth-provider";
 
@@ -39,6 +40,7 @@ function AppContent() {
           <Route path="/c/:chatId" element={<Protected><Conversation /></Protected>} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/social" element={<Protected><SocialWall /></Protected>} />
+          <Route path="/moderation" element={<Protected><ModerationQueue /></Protected>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

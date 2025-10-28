@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard } from "@/components/social/PostCard";
+import { Input } from "@/components/ui/input";
 
 type Post = {
   id: string;
@@ -17,6 +18,7 @@ export const Feed: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [endReached, setEndReached] = useState(false);
   const cursorRef = useRef<string | null>(null);
+  const [q, setQ] = useState("");
 
   const fetchPage = async () => {
     if (loading || endReached) return;
@@ -30,6 +32,11 @@ export const Feed: React.FC = () => {
         .limit(PAGE_SIZE);
       if (cursorRef.current) {
         query.lt("created_at", cursorRef.current);
+      }
+      if (q.trim()) {
+        // uses generated tsvector column posts_search
+        // @ts-expect-error supabase-js types don't expose textSearch generics well
+        query.textSearch("posts_search", q.trim(), { type: "websearch" });
       }
       const { data, error } = await query;
       if (error) throw error;
@@ -45,6 +52,10 @@ export const Feed: React.FC = () => {
   };
 
   useEffect(() => {
+    // reset when query changes
+    setPosts([]);
+    cursorRef.current = null;
+    setEndReached(false);
     fetchPage();
     // Realtime subscription for new posts
     const channel = supabase
@@ -64,7 +75,7 @@ export const Feed: React.FC = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [q]);
 
   const onIntersect = useMemo(() => {
     let io: IntersectionObserver | null = null;
@@ -81,6 +92,9 @@ export const Feed: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <div>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search posts" />
+      </div>
       {posts.map((p) => (
         <PostCard key={p.id} post={p} />
       ))}

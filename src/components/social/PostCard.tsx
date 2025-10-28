@@ -2,10 +2,15 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
+import { LikeButton } from "@/components/social/LikeButton";
+import { CommentThread } from "@/components/social/CommentThread";
+import { useAuth } from "@/components/auth-provider";
+import { FlagButton } from "@/components/social/FlagButton";
 
 type Media = { type: string; url: string; name: string };
 
 export const PostCard: React.FC<{ post: { id: string; author_id: string; content: string; media: Media[]; created_at: string } }> = ({ post }) => {
+  const { user } = useAuth();
   const when = formatDistanceToNow(new Date(post.created_at), { addSuffix: true });
   return (
     <Card>
@@ -29,9 +34,13 @@ export const PostCard: React.FC<{ post: { id: string; author_id: string; content
               </div>
             )}
             <div className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
-              <button className="hover:text-foreground">Like</button>
-              <button className="hover:text-foreground">Comment</button>
-              <button className="hover:text-foreground">Share</button>
+              <LikeButton postId={post.id} userId={user?.id} />
+              <span>Comment</span>
+              <span>Share</span>
+              <FlagButton postId={post.id} />
+            </div>
+            <div className="mt-3">
+              <CommentThread postId={post.id} />
             </div>
           </div>
         </div>
